@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basketball Play Tagging</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Basketball Play Tagging</h1>
+        
+        <form id="tagForm">
+            <input type="text" id="teamName" placeholder="Opponent Team" required>
+            <input type="date" id="gameDate" required>
+            <input type="text" id="tagInput" placeholder="Tag Play" required>
+            <button type="submit">Tag Play</button>
+        </form>
+        
+        <table id="taggedPlaysTable">
+            <thead>
+                <tr>
+                    <th>Team</th>
+                    <th>Date</th>
+                    <th>Play Tag</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Tagged plays will appear here -->
+            </tbody>
+        </table>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f9;
+}
+
+.container {
+    width: 90%;
+    max-width: 800px;
+    margin: auto;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+input {
+    padding: 10px;
+    margin-bottom: 10px;
+    font-size: 16px;
+}
+
+button {
+    padding: 10px;
+    background-color: #007BFF;
+    color: white;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background-color: #f2f2f2;
+}
+document.getElementById('tagForm').addEventListener('submit', function(event) {
+    event.preventDefault();
+
+    const teamName = document.getElementById('teamName').value;
+    const gameDate = document.getElementById('gameDate').value;
+    const tagInput = document.getElementById('tagInput').value;
+    const time = new Date().toLocaleTimeString();
+
+    // Add the new tag to the table
+    const tableBody = document.getElementById('taggedPlaysTable').querySelector('tbody');
+    const row = tableBody.insertRow();
+
+    row.insertCell(0).textContent = teamName;
+    row.insertCell(1).textContent = gameDate;
+    row.insertCell(2).textContent = tagInput;
+    row.insertCell(3).textContent = time;
+
+    // Save the tag data to localStorage (so it persists)
+    let taggedPlays = JSON.parse(localStorage.getItem('taggedPlays')) || [];
+    taggedPlays.push({ teamName, gameDate, tagInput, time });
+    localStorage.setItem('taggedPlays', JSON.stringify(taggedPlays));
+
+    // Reset the form
+    document.getElementById('tagForm').reset();
+});
+
+// Load saved tagged plays from localStorage when the page loads
+window.onload = function() {
+    const taggedPlays = JSON.parse(localStorage.getItem('taggedPlays')) || [];
+    const tableBody = document.getElementById('taggedPlaysTable').querySelector('tbody');
+    taggedPlays.forEach(play => {
+        const row = tableBody.insertRow();
+        row.insertCell(0).textContent = play.teamName;
+        row.insertCell(1).textContent = play.gameDate;
+        row.insertCell(2).textContent = play.tagInput;
+        row.insertCell(3).textContent = play.time;
+    });
+};
